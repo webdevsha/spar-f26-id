@@ -6,7 +6,14 @@
 <title>SPAR Indonesia | Bank AI-shock scenarios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4">
+document.addEventListener('DOMContentLoaded',function(){
+  // second chance: if a chart canvas is present but has no drawn bitmap, retry once
+  var ids=['cAds','cExpo'];
+  var blank=ids.some(function(id){var c=document.getElementById(id);return c&&c.width===0});
+  if(blank){try{drawPostings()}catch(e){console.error('postings retry',e)}}
+});
+</script>
 <style>
 :root{--bg:#ffffff;--bg2:#f7f6f3;--card:#ffffff;--line:#e2ded6;--ink:#1a1a1a;--mut:#5d6169;--faint:#8a8f98;
 --slow:#2f7d63;--med:#a8741a;--ext:#b3122a;--id:#b3122a;--blue:#2f5d8a;--r:12px}
@@ -37,7 +44,7 @@ section .lead{color:var(--mut);max-width:70ch;font-size:17px;margin:0 0 28px}
 .card h3{font-size:19px;margin-bottom:8px}.card p{margin:0 0 10px;color:var(--mut);font-size:14.5px}
 .kpi .v{font-family:Fraunces,serif;font-size:36px;font-weight:600;line-height:1}.kpi .l{color:var(--mut);font-size:13px;margin-top:6px}
 .kpi .n{color:var(--faint);font-size:12px;margin-top:4px}
-.chart{position:relative;height:300px}.chart.tall{height:360px}
+.chart{position:relative;height:300px}.chart canvas{display:block;max-width:100%}.chart.tall canvas{height:100%}.chart.tall{height:360px}
 .chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
 .chip.slow{color:var(--slow);border-color:var(--slow)}.chip.medium{color:var(--med);border-color:var(--med)}.chip.extreme{color:var(--ext);border-color:var(--ext)}
 .chip.warn{color:#f0a96a;border-color:#f0a96a}.chip.ok{color:var(--slow);border-color:var(--slow)}.chip.bad{color:var(--ext);border-color:var(--ext)}
@@ -326,8 +333,10 @@ function drawPctrls(){
 }
 function setPreset(p,keep){preset=p;document.querySelectorAll('#presetSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(!keep&&PRIORS[p]){W={...PRIORS[p]};drawPctrls();}}
 function refreshW(){const w=weights();['slow','medium','extreme'].forEach(k=>$('#po_'+k).textContent=Math.round(w[k]*100)+'%');drawBranch();
-drawPostings();
-drawGrid();renderEV();}
+/* each call isolated: a throw in one must not blank the other two */
+try{drawPostings()}catch(e){console.error('postings charts',e)}
+try{drawGrid()}catch(e){console.error('grid',e)}
+try{renderEV()}catch(e){console.error('evidence',e)}}
 function results(){const R={};for(const k in SC)R[k]=runScenario(P,SC[k],BANKS);return R;}
 function renderEV(){
   const R=results(),e=expected(R,weights());
