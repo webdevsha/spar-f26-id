@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# commit-msg hook — strip Co-authored-by trailers that name bots.
+#
+# Why: GitHub's Contributors list counts co-authors. A trailer like
+#   Co-authored-by: Perplexity <noreply@perplexity.ai>
+# puts a non-account on the Contributors graph, which then looks like repo access
+# that has to be revoked — and can only be removed by rewriting history.
+# Cheaper to never record it.
+#
+# Install once per clone:
+#   git config core.hooksPath .githooks
+#
+# Verified bots stripped (case-insensitive):
+#   perplexity, cto-bot, and any  "<something>[bot] <...>"  GitHub app identity.
+# Human co-authors are left untouched.
+set -uo pipefail
+
+MSG_FILE="${1:-}"
+[ -n "$MSG_FILE" ] && [ -f "$MSG_FILE" ] || exit 0
+
+tmp="$(mktemp "${TMPDIR:-/tmp}/commitmsg.XXXXXX")" || exit 0
+
+# 1. drop the offending trailer lines
+grep -viE '^[[:space:]]*co-authored-by:[[:space:]]*(perplexity|cto-bot)([[:space:]]*<[^>]*>)?[[:space:]]*$' "$MSG_FILE" \
+  | grep -viE '^[[:space:]]*co-authored-by:[^<]*\[bot\][[:space:]]*<[^>]*>[[:space:]]*$' > "$tmp"
+
+if [ ! -s "$tmp" ]; then
+  # never hand git an empty message because of this hook
+  cat "$MSG_FILE" > "$tmp"
+fi
+
+# 2. trim trailing blank lines left behind by the removal
+awk 'BEGIN{blank=0} { if ($0 ~ /^[[:space:]]*$/) { blank++; next } for (i=0;i<blank;i++) print ""; blank=0; print }' \
+  "$tmp" > "${tmp}.trim" && mv "${tmp}.trim" "$tmp"
+
+mv "$tmp" "$MSG_FILE"
+exit 0
