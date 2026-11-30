@@ -283,7 +283,7 @@ function drawBranch(){
 function s1(){
   const d=[...ADOPT].sort((a,b)=>b.q2-a.q2);
   const colr=g=>g==='id'?'#e8b04a':g==='base'?'#7aa7e8':'#5b6578';
-  mk('cAd',{type:'bar',data:{labels:d.map(x=>x.c),datasets:[{label:'Q2 2026',data:d.map(x=>x.q2),backgroundColor:d.map(x=>colr(x.g))},{label:'H1 2025',data:d.map(x=>x.h1),backgroundColor:'rgba(255,255,255,.14)'}]},
+  mk('cAd',{type:'bar',data:{labels:d.map(x=>x.c),datasets:[{label:'Q2 2026',data:d.map(x=>x.q2),backgroundColor:d.map(x=>colr(x.g))},{label:'H1 2025',data:d.map(x=>x.h1),backgroundColor:'rgba(0,0,0,.16)'}]},
    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'%'}}},scales:{x:{max:70,ticks:{callback:v=>v+'%'}}}}});
   const bar=(id,d,u)=>mk(id,{type:'bar',data:{labels:d.map(x=>x.c),datasets:[{data:d.map(x=>x.v),backgroundColor:d.map(x=>x.c==='Indonesia'?'#e8b04a':'#5b6578')}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+u}}},scales:{x:{ticks:{callback:v=>v+u}}}}});
   bar('cBiz',BIZ,'%');bar('cExp',EXPO,'%');
@@ -371,7 +371,7 @@ function renderModel(){
    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>fmt(v/1000)+'k'},suggestedMin:m.hc0*0.85,suggestedMax:m.hc0*1.02}}}});
   $('#hlTitle').textContent='Hires and layoffs, '+NAME[sel];
   const rr=m.rows.slice(1);
-  mk('cHL',{type:'bar',data:{labels:rr.map(r=>r.yr),datasets:[{label:'Hires',data:rr.map(r=>r.H),backgroundColor:'#7aa7e8'},{label:'Hires in a no-AI world',data:rr.map(r=>r.H0),backgroundColor:'rgba(255,255,255,.14)'},{label:'Layoffs',data:rr.map(r=>r.L),backgroundColor:'#ef6b5b'}]},
+  mk('cHL',{type:'bar',data:{labels:rr.map(r=>r.yr),datasets:[{label:'Hires',data:rr.map(r=>r.H),backgroundColor:'#7aa7e8'},{label:'Hires in a no-AI world',data:rr.map(r=>r.H0),backgroundColor:'rgba(0,0,0,.16)'},{label:'Layoffs',data:rr.map(r=>r.L),backgroundColor:'#ef6b5b'}]},
    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
   const rows=[['Adoption in 2030',x=>pc(x.sum.A,0)],['Labour saving r',x=>pc(x.r,1)],['Headcount change',x=>pc(x.sum.chg)],['Largest one-year fall',x=>pc(x.sum.maxFall)],['Hiring cut',x=>pc(x.sum.avgCut,0)],['Layoffs (cumulative)',x=>fmt(x.sum.cum)],['JKP cost (Rp bn)',x=>fmt(x.sum.cost,1)],['To informal work',x=>fmt(x.sum.inf)],['Open unemployed',x=>fmt(x.sum.unemp)],['Layoffs if panel were whole finance sector (illustrative)',x=>fmt(x.sum.sector)]];
   const w=weights(),e=expected(R,w);const ev={'Adoption in 2030':pc(e.A,0),'Headcount change':pc(e.chg),'Hiring cut':pc(e.avgCut,0),'Layoffs (cumulative)':fmt(e.cum),'JKP cost (Rp bn)':fmt(e.cost,1),'To informal work':fmt(e.inf),'Open unemployed':fmt(e.unemp),'Largest one-year fall':pc(e.maxFall),'Layoffs if panel were whole finance sector (illustrative)':fmt(e.sector),'Labour saving r':'-'};
